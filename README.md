@@ -4,18 +4,18 @@ Price checks from your **Auctionator** scans, right from chat. It's a WoW Foreve
 
 ## Use
 
-**`!SC <item>`** in chat posts the price there:
+**`!SC <item>`** or **`!PC <item>`** in chat posts the price there:
 
 ```
 !SC Runecloth
-[StuperCheck] [Runecloth]: 1s 35c (seen 3 days ago, 15,429 listed) | AH scanned 2 days ago - may be out of date
+[StuperCheck] [Runecloth]: 1s 35c (seen 3 days ago, 15,429 listed) - AH scanned 2 days ago (may be out of date)
 ```
 
 The item name in the answer is a real, clickable **item link**. For random-enchant gear it links the exact version, such as `[Forest Buckler of the Bear]`.
 
 **`/sc <item>`** checks privately, so only you see the answer.
 
-What you can type after `!SC`:
+What you can type after `!SC` or `!PC`:
 - **An item name**, any capitalization: `!SC thorium ore`.
 - **Part of a name**: `!SC leather` lists the matches with prices, shortest names first. Add more of the name to narrow it down.
 - **Random-enchant gear**: `!SC Forest Buckler of the Bear` gives that exact version. Just `!SC Forest Buckler` lists how many versions you've scanned and the 3 cheapest.
@@ -31,7 +31,7 @@ Each answer shows:
 
 ## Is my pricing out of date?
 
-- **`!SC scan`** in chat, or **`/sc scan`**, shows exactly when you last ran a full scan, e.g. `Last full AH scan: Sat Dec 5, 7:06 PM (2 days ago) - prices may be out of date.`
+- **`!SC scan`** (or `!PC scan`) in chat, or **`/sc scan`**, shows exactly when you last ran a full scan, e.g. `Last full AH scan: Sat Dec 5, 7:06 PM (2 days ago) - prices may be out of date.`
 - **When you open the auction house** with old data, StuperCheck reminds you to run a full scan from Auctionator's tab.
 - `/sc stale <hours>` sets when prices count as old. The default is 24.
 - `/sc scaninfo always | stale | off` sets whether answers show the scan note on every answer (the default), only when it's old, or never.
@@ -40,7 +40,7 @@ StuperCheck takes the scan time from when Auctionator finishes a full scan. Befo
 
 ## Where it answers
 
-| Where `!SC` is typed | Who asked | Answer |
+| Where `!SC` / `!PC` is typed | Who asked | Answer |
 |---|---|---|
 | Guild, officer, party, raid, instance | You or anyone | Posted in the same channel |
 | A whisper to you | Someone else | Whispered back to them |

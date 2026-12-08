@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: StuperCheck
-## Notes: Price checks from your Auctionator scans. Type !SC <item> in guild, party, raid or a whisper to post the price there, or /sc <item> to check privately.
+## Notes: Price checks from your Auctionator scans. Type !SC or !PC <item> in guild, party, raid or a whisper to post the price there, or /sc <item> to check privately.
 ## Author: Tim
-## Version: 1.1.0
+## Version: 1.1.1
 ## OptionalDeps: Auctionator
 ## SavedVariables: StuperCheckDB
 ## IconTexture: Interface\AddOns\StuperCheck\StuperCheck.tga

@@ -1,6 +1,6 @@
 -- StuperCheck
 -- Price checks from your Auctionator scan data, right from chat.
---   !SC <item name or link>   in guild, party, raid, instance or a whisper - answered in the same place
+--   !SC or !PC <item name or link>   in guild, party, raid, instance or a whisper - answered in the same place
 --   /sc <item name or link>   private check, only you see the answer
 -- Prices come from Auctionator's public API (by item ID or link). Item names are matched against an
 -- index of everything Auctionator has scanned, built once in the background and saved.
@@ -307,13 +307,13 @@ local function ScanNote()
 	local stale = (time() - t) > (db.staleHours or 24) * 3600
 	if db.scanInfo == "stale" and not stale then return nil end
 	local when = dayOnly and ("newest data " .. NiceDate(t):match("^(%a+ %a+ %d+)")) or ("AH scanned " .. AgoTime(time() - t))
-	return when .. (stale and " - may be out of date" or "")
+	return when .. (stale and " (may be out of date)" or "")
 end
 
 local function WithNote(text)
 	local note = ScanNote()
 	if not note then return text end
-	local add = " | " .. note
+	local add = " - " .. note
 	if #text + #add > MAX_LEN then return text end
 	return text .. add
 end
@@ -363,14 +363,14 @@ local function DescribeGear(id)
 	for k = 1, #vs do pieces[k] = LinkOf(id, vs[k].idx) .. " " .. Money(vs[k].price) end
 	local head = ("%s %d version%s - cheapest: "):format(NameOf(id) or "", #vs, #vs == 1 and "" or "s")
 	local note = ScanNote()
-	return Join(head, pieces, ", ", note and (" | " .. note) or nil)
+	return Join(head, pieces, ", ", note and (" - " .. note) or nil)
 end
 
 -- Returns a one-line answer (chat-safe, with item links).
 local function Lookup(query)
 	if not Ready() then return "Auctionator data isn't loaded yet." end
 	query = Trim(query or "")
-	if query == "" then return "usage: !SC <item name or link>" end
+	if query == "" then return "usage: !SC or !PC <item name or link>" end
 	local ql = query:lower()
 	if ql == "scan" or ql == "lastscan" or ql == "last scan" then return ScanReport() end
 
@@ -498,12 +498,21 @@ local recent = {}     -- [chatType..target..query] = GetTime() (don't answer the
 
 local function Send(text, chatType, target)
 	text = "[StuperCheck] " .. text
+	-- Chat refuses a message with a "|" that isn't a proper code (link or color), so neutralize stray ones:
+	-- protect real links, swap other pipes for "/", then put the links back.
+	local links = {}
+	text = text:gsub("|c[^|]*|H.-|h%[.-%]|h|r", function(l) links[#links + 1] = l; return "\0" .. #links .. "\0" end)
+	text = text:gsub("|", "/")
+	text = text:gsub("%z(%d+)%z", function(i) return links[tonumber(i)] end)
 	-- Answers are built to fit; if one still doesn't, swap links for their [names] rather than cut one.
 	if #text > 255 then text = text:gsub("|c[^|]*|H.-|h(%[.-%])|h|r", "%1") end
 	if #text > 255 then text = text:sub(1, 252) .. "..." end
 	local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-	local ok = send and pcall(send, text, chatType, nil, target)
-	if not ok then Print(text:gsub("^%[StuperCheck%] ", "") .. " |cff888888(couldn't post to chat here)|r") end
+	local ok, err = false, "no chat function"
+	if send then ok, err = pcall(send, text, chatType, nil, target) end
+	if not ok then
+		Print(text:gsub("^%[StuperCheck%] ", "") .. " |cff888888(couldn't post to chat: " .. tostring(err):gsub("^.-:%d+: ", "") .. ")|r")
+	end
 end
 
 local function IsMe(author, guid)
@@ -517,7 +526,7 @@ end
 
 local function OnChat(event, msg, author, guid)
 	if type(msg) ~= "string" or IsSecret(msg) then return end
-	local query = msg:match("^%s*![Ss][Cc]%s+(.+)$")
+	local query = msg:match("^%s*![SsPp][Cc]%s+(.+)$") -- !SC or !PC
 	if not query then return end
 	if not db.enabled then return end
 	local chatType = CHANNELS[event]
@@ -620,10 +629,10 @@ SlashCmdList.STUPERCHECK = function(msg)
 	cmd = (cmd or ""):lower()
 	if not db then return end
 	if msg == "" or cmd == "help" then
-		Print("type |cffffd200!SC <item>|r in guild, party, raid or a whisper to post a price there. |cffffd200/sc <item>|r checks privately.")
-		Print(("  /sc on|off - StuperCheck %s.   /sc others - answer other people's !SC (%s).   /sc private - only show answers to you (%s)."):format(
+		Print("type |cffffd200!SC <item>|r or |cffffd200!PC <item>|r in guild, party, raid or a whisper to post a price there. |cffffd200/sc <item>|r checks privately.")
+		Print(("  /sc on/off - StuperCheck %s.   /sc others - answer other people's !SC (%s).   /sc private - only show answers to you (%s)."):format(
 			OnOff(db.enabled), OnOff(db.others), OnOff(db.private)))
-		Print(("  /sc scan - when the AH was last scanned.   /sc scaninfo always|stale|off - scan note on answers (%s).   /sc stale <hours> - when prices count as old (%d)."):format(
+		Print(("  /sc scan - when the AH was last scanned.   /sc scaninfo always/stale/off - scan note on answers (%s).   /sc stale <hours> - when prices count as old (%d)."):format(
 			db.scanInfo, db.staleHours))
 		Print("  /sc status - index status.   /sc reindex - rebuild the item name index.")
 	elseif cmd == "on" or cmd == "off" then
