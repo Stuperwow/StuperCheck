@@ -10,7 +10,8 @@ local db
 local IsSecret = issecretvalue or function() return false end
 local CALLER = "StuperCheck"
 
-local function Print(msg) print("|cff4fc3f7StuperCheck|r: " .. msg) end
+local PREFIX = "[SC] " -- what answers posted to chat start with
+local function Print(msg) print("|cff4fc3f7SC|r: " .. msg) end
 
 ------------------------------------------------------------------------
 -- Formatting
@@ -224,7 +225,7 @@ local function LinkOf(id, idx)
 end
 
 -- Keeps an answer inside chat's 255-character limit by dropping whole pieces, never cutting a link.
-local MAX_LEN = 255 - #"[StuperCheck] "
+local MAX_LEN = 255 - #PREFIX
 local function Join(head, pieces, sep, tail)
 	local function build(n, withTail)
 		local out = head .. table.concat(pieces, sep, 1, n)
@@ -497,7 +498,7 @@ local lastSent = {}   -- [chatType..target] = GetTime()
 local recent = {}     -- [chatType..target..query] = GetTime() (don't answer the same thing twice in a row)
 
 local function Send(text, chatType, target)
-	text = "[StuperCheck] " .. text
+	text = PREFIX .. text
 	-- Chat refuses a message with a "|" that isn't a proper code (link or color), so neutralize stray ones:
 	-- protect real links, swap other pipes for "/", then put the links back.
 	local links = {}
@@ -511,7 +512,7 @@ local function Send(text, chatType, target)
 	local ok, err = false, "no chat function"
 	if send then ok, err = pcall(send, text, chatType, nil, target) end
 	if not ok then
-		Print(text:gsub("^%[StuperCheck%] ", "") .. " |cff888888(couldn't post to chat: " .. tostring(err):gsub("^.-:%d+: ", "") .. ")|r")
+		Print(text:sub(#PREFIX + 1) .. " |cff888888(couldn't post to chat: " .. tostring(err):gsub("^.-:%d+: ", "") .. ")|r")
 	end
 end
 
@@ -541,12 +542,16 @@ local function OnChat(event, msg, author, guid)
 	local target = chatType == "WHISPER" and author or nil
 	if chatType == "WHISPER" and (type(author) ~= "string" or IsSecret(author)) then Answer(query, Print) return end
 	local now = GetTime()
-	local dupe = chatType .. (target or "") .. query:lower()
-	if recent[dupe] and now - recent[dupe] < 20 then return end
-	recent[dupe] = now
-	-- Space replies out a little so a flood of questions can't spam the channel.
+	-- Your own questions are always answered. Someone else repeating the same item in the same
+	-- place within a few seconds is skipped, so two people asking at once doesn't double-post.
+	if not mine then
+		local dupe = chatType .. (target or "") .. query:lower()
+		if recent[dupe] and now - recent[dupe] < 5 then return end
+		recent[dupe] = now
+	end
+	-- Keep answers a moment apart so a burst of questions can't flood the channel.
 	local slot = chatType .. (target or "")
-	local wait = math.max(0.3, ((lastSent[slot] or 0) + 1.5) - now)
+	local wait = math.max(0.2, ((lastSent[slot] or 0) + 0.5) - now)
 	lastSent[slot] = now + wait
 	Answer(query, function(answer)
 		C_Timer.After(wait, function() Send(answer, chatType, target) end)

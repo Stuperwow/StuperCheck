@@ -8,7 +8,7 @@ Price checks from your **Auctionator** scans, right from chat. It's a WoW Foreve
 
 ```
 !SC Runecloth
-[StuperCheck] [Runecloth]: 1s 35c (seen 3 days ago, 15,429 listed) - AH scanned 2 days ago (may be out of date)
+[SC] [Runecloth]: 1s 35c (seen 3 days ago, 15,429 listed) - AH scanned 2 days ago (may be out of date)
 ```
 
 The item name in the answer is a real, clickable **item link**. For random-enchant gear it links the exact version, such as `[Forest Buckler of the Bear]`.
@@ -49,8 +49,8 @@ StuperCheck takes the scan time from when Auctionator finishes a full scan. Befo
 | Say, yell, Trade or other channels | Someone else | Ignored |
 
 - Answers are kept within chat's 255-character limit. Long lists drop items ("+3 more") rather than cutting a link in half.
-- Replies are spaced at least 1.5 seconds apart per channel.
-- The same question in the same place within 20 seconds is only answered once.
+- Answers start with `[SC]` and are posted about 0.2 seconds after the question. A burst of questions is spaced half a second apart.
+- Your own questions are always answered, even repeats. If someone else asks the same item in the same place within 5 seconds, it's only answered once.
 
 ## Commands
 
