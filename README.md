@@ -8,8 +8,10 @@ Price checks from your **Auctionator** scans, right from chat. It's a WoW Foreve
 
 ```
 !SC Runecloth
-[StuperCheck] Runecloth: 1s 35c (seen 3 days ago, 15,429 listed)
+[StuperCheck] [Runecloth]: 1s 35c (seen 3 days ago, 15,429 listed) | AH scanned 2 days ago - may be out of date
 ```
+
+The item name in the answer is a real, clickable **item link**. For random-enchant gear it links the exact version, such as `[Forest Buckler of the Bear]`.
 
 **`/sc <item>`** checks privately, so only you see the answer.
 
@@ -20,10 +22,21 @@ What you can type after `!SC`:
 - **An item link**: Shift-click an item into the chat box after `!SC`.
 
 Each answer shows:
+- a link to the item,
 - the last scanned price,
 - how long ago it was seen,
 - the 7-day average when it differs from the last price,
-- how many were listed.
+- how many were listed,
+- **when you last ran a full AH scan**, flagged "may be out of date" once it's older than 24 hours.
+
+## Is my pricing out of date?
+
+- **`!SC scan`** in chat, or **`/sc scan`**, shows exactly when you last ran a full scan, e.g. `Last full AH scan: Sat Dec 5, 7:06 PM (2 days ago) - prices may be out of date.`
+- **When you open the auction house** with old data, StuperCheck reminds you to run a full scan from Auctionator's tab.
+- `/sc stale <hours>` sets when prices count as old. The default is 24.
+- `/sc scaninfo always | stale | off` sets whether answers show the scan note on every answer (the default), only when it's old, or never.
+
+StuperCheck takes the scan time from when Auctionator finishes a full scan. Before you've run one with StuperCheck installed, it uses Auctionator's own record of when your last full scan started. If neither exists, it uses the newest day in your price data.
 
 ## Where it answers
 
@@ -35,6 +48,7 @@ Each answer shows:
 | Say, yell, Trade or other channels | You | Shown only to you, because addons can't post there |
 | Say, yell, Trade or other channels | Someone else | Ignored |
 
+- Answers are kept within chat's 255-character limit. Long lists drop items ("+3 more") rather than cutting a link in half.
 - Replies are spaced at least 1.5 seconds apart per channel.
 - The same question in the same place within 20 seconds is only answered once.
 
@@ -47,6 +61,9 @@ Each answer shows:
 | `/sc on` / `/sc off` | Turn `!SC` in chat on or off |
 | `/sc others` | Toggle answering other people's `!SC` (on by default) |
 | `/sc private` | Toggle private mode: your `!SC` answers show only to you, and other people's are ignored |
+| `/sc scan` | When the AH was last fully scanned |
+| `/sc stale <hours>` | When prices count as out of date (default 24) |
+| `/sc scaninfo always\|stale\|off` | Scan note on every answer, only when old, or never |
 | `/sc status` | How many items are indexed |
 | `/sc reindex` | Rebuild the item-name index |
 
